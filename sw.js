@@ -1,5 +1,5 @@
 // Service worker del M.A.D.A.V.: guarda la app pa que abra sin internet
-const VERSION = "madav-v5-1";
+const VERSION = "madav-v6-1";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
                   "icon-maskable-512.png", "apple-touch-icon.png", "favicon.png"];
 
