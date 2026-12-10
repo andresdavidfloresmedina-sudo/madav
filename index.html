@@ -74,7 +74,7 @@ nav button.activa svg{color:var(--morado)}
 .aviso-edicion{display:none;font-size:12px;color:var(--lila);background:rgba(157,123,255,.1);border:1px dashed rgba(157,123,255,.4);border-radius:14px;padding:9px 12px;margin-bottom:10px}
 .editando-on .aviso-edicion{display:block}
 .mapa-caja{position:relative;border-radius:34px;overflow:hidden;border:1px solid var(--linea);background:#0f0c19;box-shadow:inset 0 0 0 1px rgba(157,123,255,.06),0 18px 40px -22px rgba(157,123,255,.35)}
-#mapa{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+#mapa{display:block;width:100%;height:min(118vw,68vh);user-select:none;-webkit-user-select:none;touch-action:none}
 .solo-edicion{display:none}
 .editando-on .solo-edicion{display:inline-flex}
 .zoom-btns{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -201,7 +201,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <span><i style="background:var(--ambar)"></i>Medio</span>
       <span><i style="background:var(--coral)"></i>Alto / vapeo</span>
     </div>
-    <p class="nota" style="margin:12px 4px">Toca un área para ver todo lo que se detectó y escribir notas. Pellizca o usa ＋ para acercarte: con zoom cada área muestra su nivel de riesgo.</p>
+    <p class="nota" style="margin:12px 4px">Toca un área para ver todo lo que se detectó y escribir notas. Arrastra para moverte (hay más mapa hacia abajo) y pellizca para acercarte: con zoom cada área muestra su nivel de riesgo.</p>
   </section>
 
   <!-- ======================= REPORTE ======================= -->
@@ -254,7 +254,7 @@ const COLORES = ["#9d7bff", "#ffb547", "#ff4d6d"];          // bajo, medio, alto
 const NOMBRES = ["Bajo", "Medio", "Alto"];
 const AQI_TXT = ["", "Excelente", "Buena", "Moderada", "Mala", "Muy mala"];  // escala UBA del ENS160
 const CLAVE = "madav_v2";
-const MW = 860, MH = 1024;                                  // tamaño del croquis
+const MW = 860, MH = 1300;                                  // tamaño del croquis
 const $ = s => document.querySelector(s);
 
 /* ================= áreas del croquis del CBTis 122 ================= */
@@ -284,7 +284,7 @@ function areasIniciales() {
 }
 let datos;
 try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { datos = null; }
-if (!datos || !Array.isArray(datos.areas) || !Array.isArray(datos.lecturas)) datos = { areas: areasIniciales(), lecturas: [] };
+if (!datos || !Array.isArray(datos.lecturas)) datos = { areas: null, lecturas: [] };
 function guardarDatos() {
   try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { aviso("No se pudo guardar en el celular"); }
 }
@@ -620,17 +620,25 @@ const ZONAS_ABIERTAS = ["est", "acc", "can", "bei", "bul", "fut"];
 const CALLES = [
   [[0, 18], [330, 32], [600, 62], [860, 94], 30], [[720, 88], [730, 410], [748, 640], 26], [[730, 408], [860, 412], 22],
   [[46, 20], [122, 300], [236, 566], [310, 602], [430, 614], [560, 638], [860, 646], 26], [[0, 530], [236, 566], 22],
-  [[40, 545], [50, 1024], 20], [[470, 626], [474, 720], 16], [[300, 300], [540, 312], [720, 330], 10], [[190, 446], [700, 452], 10]
+  [[40, 545], [52, 1300], 20], [[470, 626], [474, 720], 16], [[300, 300], [540, 312], [720, 330], 10], [[190, 446], [700, 452], 10],
+  [[0, 1176], [860, 1182], 26]
 ];
+// el croquis que armó Andrés con el editor (es el mapa predeterminado)
+const MAPA_ANDRES = [{"id": "v-gim", "tipo": "verde", "nombre": "Área verde", "corto": "", "x": 268, "y": 64, "w": 60, "h": 131, "rx": 10}, {"id": "v-est", "tipo": "verde", "nombre": "Área verde", "corto": "", "x": 565, "y": 75, "w": 139, "h": 246, "rx": 14}, {"id": "v-can", "tipo": "verde", "nombre": "Área verde", "corto": "", "x": 59, "y": 678, "w": 144, "h": 142, "rx": 14}, {"id": "v-bei", "tipo": "verde", "nombre": "Área verde", "corto": "", "x": 205, "y": 618, "w": 227, "h": 185, "rx": 14}, {"id": "gim", "tipo": "edificio", "nombre": "Gimnasio CBTis 122", "corto": "Gimnasio", "x": 107, "y": 47, "w": 147, "h": 185, "rx": 16}, {"id": "el", "tipo": "edificio", "nombre": "Edificio", "corto": "Edificio", "x": 158, "y": 246, "w": 116, "h": 38, "rx": 12}, {"id": "est", "tipo": "zona", "nombre": "Estacionamiento principal", "corto": "Estacionamiento", "x": 370, "y": 84, "w": 194, "h": 181, "rx": 20, "rayas": true}, {"id": "esq", "tipo": "edificio", "nombre": "Edificio", "corto": "", "x": 799, "y": -3, "w": 79, "h": 64, "rx": 14, "mide": false}, {"id": "lab", "tipo": "edificio", "nombre": "Centro de cómputo", "corto": "Computo", "x": 200, "y": 302, "w": 96, "h": 131, "rx": 14}, {"id": "edj", "tipo": "edificio", "nombre": "Edificio J", "corto": "J", "x": 314, "y": 320, "w": 36, "h": 106, "rx": 12}, {"id": "edc", "tipo": "edificio", "nombre": "Edificio C", "corto": "C", "x": 366, "y": 315, "w": 182, "h": 29, "rx": 12}, {"id": "adm", "tipo": "edificio", "nombre": "Edificio Administrativo", "corto": "Admin.", "x": 546, "y": 323, "w": 139, "h": 43, "rx": 14}, {"id": "domo", "tipo": "zona", "nombre": "Domo", "corto": "Domo", "x": 487, "y": 366, "w": 100, "h": 78, "rx": 40}, {"id": "eda", "tipo": "edificio", "nombre": "Edificio A", "corto": "Edif. A", "x": 588, "y": 387, "w": 107, "h": 48, "rx": 14}, {"id": "edb", "tipo": "edificio", "nombre": "Edificio B", "corto": "B", "x": 399, "y": 426, "w": 85, "h": 31, "rx": 12}, {"id": "eds", "tipo": "edificio", "nombre": "Edificio S", "corto": "S", "x": 226, "y": 444, "w": 50, "h": 51, "rx": 12}, {"id": "ban", "tipo": "zona", "nombre": "Bancas", "corto": "Bancas", "x": 304, "y": 462, "w": 88, "h": 52, "rx": 12}, {"id": "sum", "tipo": "edificio", "nombre": "Edificio Sum 3", "corto": "Sum 3", "x": 244, "y": 507, "w": 54, "h": 71, "rx": 12}, {"id": "mot", "tipo": "edificio", "nombre": "Motorolita", "corto": "Moto", "x": 313, "y": 536, "w": 77, "h": 45, "rx": 12}, {"id": "rob", "tipo": "edificio", "nombre": "Robótica", "corto": "Robótica", "x": 401, "y": 516, "w": 71, "h": 77, "rx": 12}, {"id": "caf", "tipo": "edificio", "nombre": "Cafetería", "corto": "Cafetería", "x": 487, "y": 463, "w": 101, "h": 135, "rx": 16}, {"id": "tal", "tipo": "edificio", "nombre": "Taller de electromecánica", "corto": "Taller", "x": 596, "y": 466, "w": 96, "h": 87, "rx": 14}, {"id": "ebc", "tipo": "edificio", "nombre": "Edificio EBC", "corto": "EBC", "x": 649, "y": 564, "w": 71, "h": 61, "rx": 12}, {"id": "can", "tipo": "zona", "nombre": "Canchas deportivas (múltiples)", "corto": "Canchas", "x": 69, "y": 675, "w": 135, "h": 137, "rx": 20}, {"id": "bei", "tipo": "zona", "nombre": "Diamante de béisbol", "corto": "Béisbol", "x": 217, "y": 628, "w": 202, "h": 163, "rx": 24}, {"id": "bul", "tipo": "zona", "nombre": "Campo de fútbol americano “Bulldogs”", "corto": "Bulldogs", "x": 549, "y": 644, "w": 286, "h": 366, "rx": 143}, {"id": "v-bul", "tipo": "verde", "nombre": "Campo de juego", "corto": "", "x": 597, "y": 704, "w": 179, "h": 250, "rx": 24, "rayas": true}];
+
 function tira(a, b, ancho) {
   const dx = b[0] - a[0], dy = b[1] - a[1], largo = Math.hypot(dx, dy) + ancho;
   const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
   return { tipo: "calle", nombre: "Calle", corto: "", x: Math.round(cx - largo / 2), y: Math.round(cy - ancho / 2),
            w: Math.round(largo), h: ancho, rx: ancho / 2, rot: Math.round(Math.atan2(dy, dx) * 1800 / Math.PI) / 10 };
 }
-function decoracionInicial() {
+function callesIniciales() {
   const o = [];
   for (const c of CALLES) { const ancho = c[c.length - 1]; for (let i = 0; i < c.length - 2; i++) o.push(tira(c[i], c[i + 1], ancho)); }
+  return o;
+}
+function decoracionInicial() {
+  const o = callesIniciales();
   const verde = (x, y, w, h, rx, rayas) => o.push({ tipo: "verde", nombre: "Área verde", corto: "", x, y, w, h, rx, rayas: !!rayas });
   verde(268, 64, 60, 132, 10); verde(566, 76, 138, 262, 14); verde(206, 618, 226, 184, 14); verde(58, 676, 144, 144, 18);
   for (const [x, y, w, h] of [[318, 308, 82, 42], [408, 324, 114, 40], [308, 364, 44, 46], [362, 572, 70, 30], [698, 560, 70, 62], [456, 604, 40, 28]])
@@ -655,6 +663,7 @@ function completar(a) {           // pone valores por defecto a lo que falte
   return a;
 }
 function mapaInicial(areasViejas) {
+  if (!areasViejas) return [...callesIniciales(), ...MAPA_ANDRES.map(a => ({ ...a })), ...textosIniciales()].map(completar);
   const meds = (areasViejas || areasIniciales()).map(a => ({ ...a }));
   const bul = meds.find(a => a.id === "bul");
   const lista = [...decoracionInicial(), ...meds];
@@ -665,8 +674,13 @@ function mapaInicial(areasViejas) {
 }
 // los datos de versiones anteriores (solo áreas) se pasan al mapa nuevo sin perder lecturas
 function migrar() {
-  if (datos.v !== 3) { datos.areas = mapaInicial(datos.areas); datos.v = 3; guardarDatos(); }
-  else datos.areas.forEach(completar);
+  if (!Array.isArray(datos.areas)) { datos.areas = mapaInicial(); datos.v = 4; guardarDatos(); }
+  else if (datos.v !== 3 && datos.v !== 4) { datos.areas = mapaInicial(datos.areas); datos.v = 4; guardarDatos(); }
+  else if (datos.v === 3) {          // v3 -> v4: calles nuevas (más largas), lo demás del mapa se queda igual
+    datos.areas = [...callesIniciales().map(completar), ...datos.areas.filter(a => a.tipo !== "calle")];
+    datos.v = 4; guardarDatos();
+  }
+  datos.areas.forEach(completar);
 }
 migrar();
 const medibles = () => datos.areas.filter(a => a.mide);
@@ -675,13 +689,16 @@ const medibles = () => datos.areas.filter(a => a.mide);
 const SVG = "http://www.w3.org/2000/svg";
 const vista = { x: 0, y: 0, w: MW };
 const ZMAX = 6;
-const altoVista = () => vista.w * MH / MW;
+const relacion = () => { const m = $("#mapa"); return m && m.clientWidth ? m.clientHeight / m.clientWidth : 1.15; };
+const altoVista = () => vista.w * relacion();      // el cuadro es más bajito que el mapa: se desliza hacia abajo
 function ajustarVista() {
   vista.w = Math.max(MW / ZMAX, Math.min(MW, vista.w));
   const h = altoVista(), margen = vista.w * 0.25;
-  vista.x = Math.max(-margen, Math.min(MW - vista.w + margen, vista.x));
-  vista.y = Math.max(-margen, Math.min(MH - h + margen, vista.y));
-  if (vista.w >= MW) { vista.x = 0; vista.y = 0; }
+  if (vista.w >= MW - 0.5) { vista.x = 0; vista.y = Math.max(0, Math.min(MH - h, vista.y)); }
+  else {
+    vista.x = Math.max(-margen, Math.min(MW - vista.w + margen, vista.x));
+    vista.y = Math.max(-margen, Math.min(MH - h + margen, vista.y));
+  }
   $("#mapa").setAttribute("viewBox", `${vista.x.toFixed(1)} ${vista.y.toFixed(1)} ${vista.w.toFixed(1)} ${h.toFixed(1)}`);
 }
 const pxPorUnidad = () => ($("#mapa").clientWidth || 360) / vista.w;   // pixeles de pantalla por unidad del mapa
@@ -719,7 +736,7 @@ function pintarMapa() {
     <pattern id="rayas-h" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 H40" stroke="#24402f" stroke-width="2"/></pattern>
     <pattern id="rayas-v" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M25 0 V50" stroke="#2a2340" stroke-width="2" stroke-dasharray="6 6"/></pattern>
   </defs><rect x="-2000" y="-2000" width="${MW + 4000}" height="${MH + 4000}" fill="#0c0915"/><rect width="${MW}" height="${MH}" fill="#110d1c"/>`;
-  if (guia.ver && guia.img) nodo("image", { href: guia.img, x: 0, y: 0, width: MW, height: MH, opacity: guia.op, preserveAspectRatio: "none" }, m);
+  if (guia.ver && guia.img) nodo("image", { href: guia.img, x: 0, y: 0, width: MW, height: 1024, opacity: guia.op, preserveAspectRatio: "none" }, m);
   const k = pxPorUnidad(), z = nivelZoom();
   const capaFormas = nodo("g", {}, m), capaTextos = nodo("g", { style: "pointer-events:none" }, m);
   const capaInfo = nodo("g", { style: "pointer-events:none" }, m), capaSel = nodo("g", {}, m);
