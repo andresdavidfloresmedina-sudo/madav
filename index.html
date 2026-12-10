@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0814">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>M.A.D.A.V.</title>
+<style>
+:root{
+  --fondo:#0a0814; --panel:#14101f; --panel2:#1b1629; --linea:#2a2340; --pista:#241e38;
+  --morado:#9d7bff; --lila:#cdbeff; --ambar:#ffb547; --coral:#ff4d6d;
+  --texto:#f3f0ff; --gris:#928aac; --gris2:#5a5070;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding-bottom:88px;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top));background:rgba(10,8,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.marca{font-weight:800;letter-spacing:.12em;font-size:15px}
+.marca small{display:block;font-weight:500;letter-spacing:.03em;color:var(--gris);font-size:11px;margin-top:2px}
+.chip{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;padding:6px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--linea);color:var(--gris);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--gris2)}
+.chip.vivo i{background:#3ee08f;box-shadow:0 0 8px #3ee08f}
+.chip.demo i{background:var(--morado)}
+.chip.off i{background:var(--coral)}
+main{max-width:560px;margin:0 auto;padding:16px}
+.vista{display:none}.vista.activa{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,8,20,.95);backdrop-filter:blur(10px);border-top:1px solid var(--linea)}
+nav button{flex:1;max-width:170px;border:0;background:none;padding:8px 4px;border-radius:14px;color:var(--gris);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:22px;height:22px}
+nav button.activa{color:var(--texto);background:var(--panel2)}
+nav button.activa svg{color:var(--morado)}
+.titulo{font-size:12px;letter-spacing:.1em;color:var(--gris);text-transform:uppercase;margin:22px 4px 10px}
+/* ---- en vivo ---- */
+.hero{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--linea);border-radius:26px;padding:16px 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 25% 50%,var(--glow,rgba(157,123,255,.18)),transparent 55%);pointer-events:none;transition:background .6s}
+.hero svg{width:128px;height:128px;flex:none;position:relative}
+.hero .txt{position:relative}
+.hero .etq-n{font-size:12px;letter-spacing:.12em;color:var(--gris);text-transform:uppercase}
+.hero .nivel{font-size:38px;font-weight:800;line-height:1.05;margin:4px 0 2px}
+.hero .sub{font-size:14px;color:var(--lila)}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dato{background:var(--panel);border:1px solid var(--linea);border-radius:22px;padding:14px 14px 10px;display:flex;flex-direction:column}
+.dato .cab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gris)}
+.dato .cab i{width:8px;height:8px;border-radius:50%;background:var(--gris2)}
+.dato .val{font-size:34px;font-weight:800;margin-top:6px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dato .val small{font-size:13px;font-weight:500;color:var(--gris);margin-left:4px}
+.dato .desc{font-size:11px;color:var(--gris2);margin-top:4px;min-height:14px}
+.dato svg{width:100%;height:34px;margin-top:8px;display:block}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.extra{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:12px 14px}
+.extra span{font-size:12px;color:var(--gris)}
+.extra b{display:block;font-size:22px;margin-top:4px;white-space:nowrap}
+.extra b small{font-size:12px;color:var(--gris);font-weight:500;margin-left:3px}
+.extra em{font-style:normal;font-size:12px;color:var(--gris2)}
+.btn{border:1px solid var(--linea);background:var(--panel2);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--morado);border-color:var(--morado);color:#120c22}
+.btn.peligro{color:var(--coral)}
+.btn:disabled{opacity:.4}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+.fila .btn{flex:1}
+.ancho{width:100%}
+.nota{font-size:12px;color:var(--gris);line-height:1.5}
+.segmento{display:flex;background:var(--panel2);border:1px solid var(--linea);border-radius:14px;padding:4px;gap:4px}
+.segmento button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-size:13px;color:var(--gris)}
+.segmento button.on{background:var(--fondo);color:var(--texto)}
+/* ---- mapa ---- */
+.barra{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.barra .btn{padding:9px 12px;font-size:13px}
+.aviso-edicion{display:none;font-size:12px;color:var(--lila);background:rgba(157,123,255,.1);border:1px dashed rgba(157,123,255,.4);border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.editando-on .aviso-edicion{display:block}
+.mapa-caja{border-radius:34px;overflow:auto;border:1px solid var(--linea);background:#0f0c19;max-height:72vh;box-shadow:inset 0 0 0 1px rgba(157,123,255,.06),0 18px 40px -22px rgba(157,123,255,.35)}
+#mapa{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.mapa-caja.zoom #mapa{width:200%}
+#mapa.editando{touch-action:none}
+#mapa text{pointer-events:none;font-family:system-ui,sans-serif}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gris);margin:12px 4px 0}
+.leyenda span{display:flex;align-items:center;gap:6px}
+.leyenda i{width:10px;height:10px;border-radius:3px}
+/* ---- hoja de abajo ---- */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none}
+.velo.abierto{display:block}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;overflow:auto;background:var(--panel);border-top:1px solid var(--linea);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+.hoja.abierta{transform:none;visibility:visible}
+.agarre{width:42px;height:4px;border-radius:4px;background:var(--linea);margin:4px auto 14px}
+.hoja h3{margin:0 0 2px;font-size:20px}
+.campo{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.campo label{font-size:12px;color:var(--gris)}
+.campo input{background:var(--fondo);border:1px solid var(--linea);border-radius:12px;padding:11px 12px;font-size:16px;width:100%}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lectura-grande{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px;border-radius:18px;background:var(--panel2);border:1px solid var(--linea)}
+.punto{width:12px;height:12px;border-radius:50%;flex:none}
+.historial{list-style:none;padding:0;margin:8px 0 0}
+.historial li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--linea);font-size:13px}
+.historial li small{color:var(--gris)}
+.x{border:0;background:none;color:var(--gris2);font-size:18px;padding:2px 8px;min-height:36px}
+.lista-areas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lista-areas button{text-align:left;border:1px solid var(--linea);background:var(--panel2);border-radius:12px;padding:12px;font-size:14px;min-height:44px}
+/* ---- reporte ---- */
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.resumen .extra b{font-size:20px}
+.tabla{background:var(--panel);border:1px solid var(--linea);border-radius:20px;padding:6px 10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);text-align:left;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--linea)}
+td{padding:10px 6px;border-bottom:1px solid var(--linea)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.etq{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:var(--texto);color:var(--fondo);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:40;pointer-events:none;white-space:nowrap}
+.toast.ver{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">M.A.D.A.V.<small>Detector anti-vapeo · Equipo 11 · 5H</small></div>
+  <button class="chip" id="chip"><i></i><span>Conectando…</span></button>
+</header>
+
+<main>
+  <!-- ======================= EN VIVO ======================= -->
+  <section class="vista activa" id="v-vivo">
+    <div class="hero" id="hero">
+      <svg viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="54" fill="none" stroke="#241e38" stroke-width="9" stroke-linecap="round" stroke-dasharray="254.47 400" transform="rotate(135 64 64)"/>
+        <circle id="arco" cx="64" cy="64" r="54" fill="none" stroke="#9d7bff" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(135 64 64)"/>
+        <circle id="perilla" r="5" fill="#fff" stroke="#9d7bff" stroke-width="3"/>
+        <text id="h-num" x="64" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">—</text>
+        <text id="h-num2" x="64" y="88" text-anchor="middle" font-size="9" letter-spacing="1.5" fill="#928aac" font-family="system-ui,sans-serif">DE 100</text>
+      </svg>
+      <div class="txt">
+        <div class="etq-n" id="h-arriba">Nivel de riesgo</div>
+        <div class="nivel" id="h-nivel">—</div>
+        <div class="sub" id="h-sub">conectando con el M.A.D.A.V.…</div>
+      </div>
+    </div>
+
+    <button class="btn pri ancho" id="b-conectar" style="margin-top:10px;display:none">🔌 Conectar al M.A.D.A.V.</button>
+    <button class="btn ancho" id="b-demo" style="margin-top:8px;display:none">Probar sin sensor (demo)</button>
+
+    <div class="datos">
+      <div class="dato"><div class="cab">Polvo <i id="c-p"></i></div><div class="val" id="v-p">—<small>µg/m³</small></div><div class="desc">partículas en el aire</div><svg id="s-p" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+      <div class="dato"><div class="cab">TVOC <i id="c-q"></i></div><div class="val" id="v-q">—<small>ppb</small></div><div class="desc" id="d-q">químicos en el aire</div><svg id="s-q" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+      <div class="dato"><div class="cab">Temperatura</div><div class="val" id="v-t">—<small>°C</small></div><div class="desc">del AHT21</div><svg id="s-t" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+      <div class="dato"><div class="cab">Humedad</div><div class="val" id="v-h">—<small>%</small></div><div class="desc" id="d-h">relativa · el vapor la sube</div><svg id="s-h" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+    </div>
+
+    <div class="titulo">Extras del sensor de gases (ENS160)</div>
+    <div class="extras">
+      <div class="extra"><span>CO₂ equivalente</span><b id="v-co2">—<small>ppm</small></b><em id="d-co2">eCO₂ estimado</em></div>
+      <div class="extra"><span>Calidad del aire</span><b id="v-aqi">—<small>/ 5</small></b><em id="d-aqi">índice AQI</em></div>
+    </div>
+
+    <button class="btn pri ancho" id="b-guardar-vivo" style="margin-top:14px">📍 Guardar esta lectura en un área</button>
+    <p class="nota" style="margin:8px 4px 0">Las gráficas muestran los últimos 2 minutos.</p>
+
+    <div id="caja-demo" style="display:none">
+      <div class="titulo">Simulador (modo demo)</div>
+      <div class="segmento" id="sim">
+        <button data-s="0" class="on">Aire limpio</button>
+        <button data-s="1">Algo sube</button>
+        <button data-s="2">Vapeo</button>
+      </div>
+      <p class="nota" style="margin:10px 4px 0">Estás viendo datos de prueba. Para ver el sensor real, prende el M.A.D.A.V. y toca <b>Conectar</b>.</p>
+    </div>
+  </section>
+
+  <!-- ======================= MAPA ======================= -->
+  <section class="vista" id="v-mapa">
+    <div class="barra">
+      <button class="btn" id="b-zoom">🔍 Acercar</button>
+      <button class="btn" id="b-editar">✏️ Editar áreas</button>
+      <button class="btn" id="b-nueva" style="display:none">＋ Área</button>
+      <button class="btn" id="b-reset" style="display:none">↺ Croquis original</button>
+    </div>
+    <div class="aviso-edicion">Arrastra un área para moverla. Arrastra el círculo de su esquina para cambiar el tamaño. Tócala sin mover para renombrarla o borrarla.</div>
+    <div class="mapa-caja" id="mapa-caja"><svg id="mapa" viewBox="0 0 860 1024"></svg></div>
+    <div class="leyenda">
+      <span><i style="background:#2a2340"></i>Sin medir</span>
+      <span><i style="background:var(--morado)"></i>Bajo</span>
+      <span><i style="background:var(--ambar)"></i>Medio</span>
+      <span><i style="background:var(--coral)"></i>Alto / vapeo</span>
+    </div>
+    <p class="nota" style="margin:12px 4px">Toca un área para ver sus lecturas o guardar una nueva. El número es el polvo (µg/m³) de la última lectura.</p>
+  </section>
+
+  <!-- ======================= REPORTE ======================= -->
+  <section class="vista" id="v-reporte">
+    <div class="resumen">
+      <div class="extra"><span>Áreas medidas</span><b id="r-areas">0</b></div>
+      <div class="extra"><span>Lecturas</span><b id="r-lect">0</b></div>
+      <div class="extra"><span>En alerta</span><b id="r-alerta">0</b></div>
+    </div>
+    <div class="titulo">Por área (de más a menos riesgo)</div>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Área</th><th>Nivel</th><th class="num">Polvo máx</th><th class="num">TVOC máx</th></tr></thead>
+        <tbody id="r-tabla"></tbody>
+      </table>
+    </div>
+    <div class="titulo">Respaldo y exportar</div>
+    <div class="fila">
+      <button class="btn" id="b-csv">📊 Descargar Excel (.csv)</button>
+      <button class="btn" id="b-copiar">📋 Copiar reporte</button>
+    </div>
+    <div class="fila" style="margin-top:8px">
+      <button class="btn" id="b-exportar">💾 Guardar respaldo</button>
+      <button class="btn" id="b-importar">📂 Cargar respaldo</button>
+    </div>
+    <div class="fila" style="margin-top:8px">
+      <button class="btn peligro" id="b-borrar">🗑️ Borrar todas las lecturas</button>
+    </div>
+    <p class="nota" style="margin:12px 4px">Todo se guarda en este celular. El respaldo (.json) sirve para pasar las áreas y las lecturas a otro celular.</p>
+  </section>
+</main>
+
+<nav>
+  <button class="activa" data-v="vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 16.5a9 9 0 1 1 15 0"/><path d="M12 12l4-3"/></svg>En vivo</button>
+  <button data-v="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+  <button data-v="reporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reporte</button>
+</nav>
+
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja"><div class="agarre"></div><div id="hoja-cont"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="f-respaldo" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+{
+/* ================= constantes (iguales que en el ESP32) ================= */
+const POLVO_MEDIO = 25, POLVO_ALTO = 70, QUIM_MEDIO = 300, QUIM_ALTO = 1000;
+const COLORES = ["#9d7bff", "#ffb547", "#ff4d6d"];          // bajo, medio, alto
+const NOMBRES = ["Bajo", "Medio", "Alto"];
+const AQI_TXT = ["", "Excelente", "Buena", "Moderada", "Mala", "Muy mala"];  // escala UBA del ENS160
+const CLAVE = "madav_v2";
+const MW = 860, MH = 1024;                                  // tamaño del croquis
+const $ = s => document.querySelector(s);
+
+/* ================= áreas del croquis del CBTis 122 ================= */
+// [id, nombre, nombre corto, x, y, ancho, alto, redondez]
+const AREAS_CBTIS = [
+  ["gim", "Gimnasio CBTis 122", "Gimnasio", 125, 62, 148, 186, 16],
+  ["est", "Estacionamiento principal", "Estacionamiento", 304, 62, 244, 236, 20],
+  ["lab", "Laboratorio de biología", "Lab. bio", 200, 302, 96, 132, 14],
+  ["adm", "Edificio Administrativo", "Admin.", 545, 322, 140, 46, 14],
+  ["ebc", "Edificio EBC", "EBC", 360, 372, 108, 50, 14],
+  ["domo", "Domo", "Domo", 488, 366, 102, 80, 40],
+  ["eda", "Edificio A", "Edif. A", 596, 394, 108, 50, 14],
+  ["eds", "Edificio S", "S", 226, 442, 50, 56, 12],
+  ["edj", "Edificio J", "J", 298, 410, 50, 92, 12],
+  ["cen", "Edificios centrales (CBTis 122)", "Central", 352, 478, 98, 124, 14],
+  ["caf", "Cafetería", "Cafetería", 470, 450, 150, 182, 16],
+  ["tal", "Taller de electromecánica", "Taller", 628, 458, 96, 88, 14],
+  ["fut", "Campo de fútbol rápido", "Fútbol", 244, 506, 52, 72, 12],
+  ["mot", "Motorolita", "Moto", 298, 506, 48, 78, 12],
+  ["acc", "Accesos del campus", "Acceso", 446, 652, 100, 44, 22],
+  ["can", "Canchas deportivas (múltiples)", "Canchas", 62, 680, 136, 136, 20],
+  ["bei", "Diamante de béisbol", "Béisbol", 322, 650, 104, 96, 24],
+  ["bul", "Campo de fútbol americano “Bulldogs”", "Bulldogs", 548, 644, 286, 372, 143]
+];
+function areasIniciales() {
+  return AREAS_CBTIS.map(a => ({ id: a[0], nombre: a[1], corto: a[2], x: a[3], y: a[4], w: a[5], h: a[6], rx: a[7] }));
+}
+let datos;
+try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { datos = null; }
+if (!datos || !Array.isArray(datos.areas) || !Array.isArray(datos.lecturas)) datos = { areas: areasIniciales(), lecturas: [] };
+function guardarDatos() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { aviso("No se pudo guardar en el celular"); }
+}
+const nuevoId = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ================= utilidades ================= */
+function aviso(txt) {
+  const t = $("#toast"); t.textContent = txt; t.classList.add("ver");
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove("ver"), 2200);
+}
+const puntos = (v, medio, alto) => v >= alto ? 2 : v >= medio ? 1 : 0;
+// nivel de una lectura escrita a mano (misma idea que el ESP32)
+function nivelDe(p, q) {
+  const pp = puntos(p, POLVO_MEDIO, POLVO_ALTO), pq = q == null ? 0 : puntos(q, QUIM_MEDIO, QUIM_ALTO);
+  if ((pp >= 1 && pq >= 1) || pp === 2 || pq === 2) return 2;
+  return Math.max(pp, pq);
+}
+function fecha(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString("es-MX", { day: "numeric", month: "short" }) + " " +
+         d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+}
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+// pide un segundo toque pa confirmar algo peligroso
+function dobleToque(btn, txt, accion) {
+  if (btn.dataset.seguro) { accion(); return; }
+  const antes = btn.textContent; btn.dataset.seguro = 1; btn.textContent = txt;
+  setTimeout(() => { delete btn.dataset.seguro; btn.textContent = antes; }, 3000);
+}
+
+/* ================= navegación ================= */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("activa", x === b));
+  document.querySelectorAll(".vista").forEach(v => v.classList.toggle("activa", v.id === "v-" + b.dataset.v));
+  if (b.dataset.v === "mapa") pintarMapa();
+  if (b.dataset.v === "reporte") pintarReporte();
+  window.scrollTo(0, 0);
+});
+
+/* ================= conexión con el ESP32 (Bluetooth) ================= */
+// mismos identificadores que madav_ble.h en el ESP32
+const SERVICIO = "6d616461-7600-4a5f-8000-0000000000a1";
+const CARAC    = "6d616461-7600-4a5f-8000-0000000000a2";
+const desdeESP = location.protocol === "http:";   // versión vieja servida por WiFi desde el ESP32
+let modo = desdeESP ? "buscando" : "sin";          // "sin", "buscando", "vivo", "demo" u "off"
+let ultimo = null;            // últimos datos (del ESP32 o del simulador)
+let fallos = 0;
+const hist = { p: [], q: [], t: [], h: [] };   // últimos 2 minutos pa las gráficas
+let dispositivo = null, carac = null, leyendo = false, reloj = null, timerDemo = null;
+
+function ponerChip() {
+  const textos = { sin: "Sin conectar", buscando: "Conectando…", vivo: "En vivo", demo: "Demo", off: "Desconectado" };
+  $("#b-conectar").style.display = modo === "vivo" ? "none" : "";
+  $("#b-conectar").textContent = modo === "buscando" ? "Conectando…" : "🔌 Conectar al M.A.D.A.V.";
+  $("#b-conectar").disabled = modo === "buscando";
+  $("#b-demo").style.display = modo === "sin" || modo === "off" ? "" : "none";
+  const c = $("#chip");
+  c.className = "chip " + (modo === "vivo" ? "vivo" : modo === "demo" ? "demo" : modo === "off" ? "off" : "");
+  c.querySelector("span").textContent = textos[modo];
+  $("#caja-demo").style.display = modo === "demo" ? "block" : "none";
+  if (!ultimo) {
+    $("#h-arriba").textContent = modo === "buscando" ? "Conectando" : "Sin conectar";
+    $("#h-nivel").textContent = "—";
+    $("#h-sub").textContent = modo === "buscando" ? "buscando al M.A.D.A.V.…" : "prende el M.A.D.A.V. y toca Conectar";
+  }
+}
+
+function nuevosDatos(d) {
+  ultimo = d;
+  if (d.e === 3) {
+    const meter = (k, v) => { if (v != null && !isNaN(v)) { hist[k].push(v); if (hist[k].length > 120) hist[k].shift(); } };
+    meter("p", d.p); meter("q", d.listo ? d.q : null); meter("t", d.aht ? d.t : null); meter("h", d.aht ? d.h : null);
+  }
+  pintarVivo();
+}
+
+/* ---- Bluetooth ---- */
+async function leerBLE() {
+  if (!carac || leyendo) return;
+  leyendo = true;
+  try {
+    const v = await carac.readValue();
+    const d = JSON.parse(new TextDecoder().decode(v));
+    if (typeof d.p === "number") { if (modo !== "vivo") { modo = "vivo"; ponerChip(); } nuevosDatos(d); }
+  } catch (e) { /* lectura a medias: se ignora y se intenta en el siguiente segundo */ }
+  leyendo = false;
+}
+
+async function enlazar() {
+  const servidor = await dispositivo.gatt.connect();
+  const servicio = await servidor.getPrimaryService(SERVICIO);
+  carac = await servicio.getCharacteristic(CARAC);
+  clearInterval(reloj);
+  reloj = setInterval(leerBLE, 1000);
+  await leerBLE();
+}
+
+async function alDesconectar() {
+  carac = null; clearInterval(reloj);
+  if (modo === "demo") return;
+  modo = "off"; ponerChip(); pintarVivo();
+  // intenta reconectarse solo, unas cuantas veces
+  for (let i = 0; i < 5 && dispositivo && modo !== "vivo"; i++) {
+    await new Promise(r => setTimeout(r, 2500));
+    try { await enlazar(); aviso("Reconectado ✓"); return; } catch (e) { }
+  }
+}
+
+async function conectarBLE() {
+  if (!navigator.bluetooth) {
+    abrirHoja(`<h3>Abre la app en Chrome</h3>
+      <p class="nota" style="font-size:14px">Este navegador no puede usar Bluetooth. Abre esta misma página en <b>Google Chrome</b> de Android
+      (Samsung Internet y los iPhone no lo permiten) e instálala desde ahí: menú ⋮ → <b>Instalar app</b>.</p>
+      <p class="nota">También revisa que el Bluetooth y la ubicación del celular estén prendidos.</p>`);
+    return;
+  }
+  try {
+    if (!dispositivo) {
+      dispositivo = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICIO] }, { name: "MADAV" }],
+        optionalServices: [SERVICIO]
+      });
+      dispositivo.addEventListener("gattserverdisconnected", alDesconectar);
+    }
+    if (timerDemo) { clearInterval(timerDemo); timerDemo = null; ultimo = null; for (const k in hist) hist[k] = []; }
+    modo = "buscando"; ponerChip();
+    await enlazar();
+    aviso("Conectado al M.A.D.A.V. ✓");
+  } catch (e) {
+    if (e && e.name === "NotFoundError") { if (modo === "buscando") modo = "sin"; ponerChip(); return; }   // cerró la lista sin elegir
+    modo = "off"; ponerChip();
+    aviso("No se pudo conectar. ¿Está prendido y cerca?");
+    dispositivo = null;
+  }
+}
+
+/* ---- WiFi (solo si la app se abrió desde el ESP32 en http://192.168.4.1) ---- */
+async function pedirDatos() {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 2500);
+  try {
+    const r = await fetch("/datos", { cache: "no-store", signal: ctl.signal });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    if (typeof j.p !== "number") throw new Error("no es el MADAV");
+    return j;
+  } finally { clearTimeout(t); }
+}
+async function ciclo() {
+  if (!desdeESP || modo === "demo") return;
+  try { nuevosDatos(await pedirDatos()); modo = "vivo"; fallos = 0; }
+  catch (e) { fallos++; if (fallos >= 3) { modo = "off"; pintarVivo(); } }
+  ponerChip();
+  setTimeout(ciclo, 1000);
+}
+
+function conectar() {
+  if (desdeESP) { modo = "buscando"; fallos = 0; ponerChip(); return; }
+  conectarBLE();
+}
+$("#b-conectar").onclick = conectar;
+$("#b-demo").onclick = () => empezarDemo();
+$("#chip").onclick = () => { if (modo !== "vivo") conectar(); };
+
+/* ---- simulador (cuando la app se abre sin el ESP32) ---- */
+let escenario = 0;
+const sim = { p: 2, q: 70, h: 41 };
+function empezarDemo() {
+  if (timerDemo) return;
+  modo = "demo"; ponerChip();
+  for (let i = 0; i < 60; i++) pasoDemo(true);
+  timerDemo = setInterval(pasoDemo, 1000); pasoDemo();
+}
+function pasoDemo(silencio) {
+  const meta = [[2, 70, 41], [42, 480, 44], [125, 1500, 49]][escenario];
+  const ruido = [1.4, 7, 18][escenario];
+  sim.p += (meta[0] - sim.p) * 0.35 + (Math.random() - 0.5) * ruido;
+  sim.q += (meta[1] - sim.q) * 0.3 + (Math.random() - 0.5) * ruido * 9;
+  sim.h += (meta[2] - sim.h) * 0.2 + (Math.random() - 0.5) * 0.4;
+  const p = Math.max(1, Math.round(sim.p)), q = Math.max(0, Math.round(sim.q));
+  const n = nivelDe(p, q);
+  const d = { e: 3, n, v: n === 2 ? 1 : 0, p, q, co2: 400 + Math.round(q * 0.9), aqi: 1 + Math.min(4, Math.floor(q / 400)),
+              t: 23.4 + Math.sin(Date.now() / 60000) * 0.3 + (Math.random() - 0.5) * 0.1, h: sim.h, a: agujaObjetivo(n, p, q, true),
+              ens: 0, aht: 1, chido: 1, listo: 1, min1: 0, pr: 1, falta: 0 };
+  if (silencio === true) { ultimo = d; for (const k of ["p", "q", "t", "h"]) { hist[k].push(d[k]); if (hist[k].length > 120) hist[k].shift(); } }
+  else nuevosDatos(d);
+}
+document.querySelectorAll("#sim button").forEach(b => b.onclick = () => {
+  escenario = +b.dataset.s;
+  document.querySelectorAll("#sim button").forEach(x => x.classList.toggle("on", x === b));
+});
+
+// mismo cálculo que objetivoAguja() del ESP32 (0 a 100)
+function agujaObjetivo(n, p, q, listo) {
+  if (n === 0) return 33 * Math.min(1, Math.max(p / POLVO_MEDIO, listo ? q / QUIM_MEDIO : 0));
+  if (n === 1) return 34 + 32 * Math.min(1, Math.max(0, Math.max((p - POLVO_MEDIO) / (POLVO_ALTO - POLVO_MEDIO),
+                                                                listo ? (q - QUIM_MEDIO) / (QUIM_ALTO - QUIM_MEDIO) : 0)));
+  const f = listo ? (p / POLVO_ALTO + q / QUIM_ALTO) / 4 : p / (POLVO_ALTO * 3);
+  return 67 + 33 * Math.min(1, f);
+}
+
+/* ================= pintar la pestaña En vivo ================= */
+const LARGO = 2 * Math.PI * 54 * 0.75;    // 270 grados del anillo
+function poner(id, valor, unidad) { $(id).innerHTML = `${valor}<small>${unidad}</small>`; }
+
+function grafica(id, datosH, color) {
+  const s = $(id);
+  if (datosH.length < 2) { s.innerHTML = ""; return; }
+  let min = Math.min(...datosH), max = Math.max(...datosH);
+  if (max - min < 1e-6) { min -= 1; max += 1; }
+  const pad = (max - min) * 0.15; min -= pad; max += pad;
+  const desde = 120 - datosH.length;
+  const pts = datosH.map((v, i) => `${((desde + i) / 119 * 100).toFixed(1)},${(33 - (v - min) / (max - min) * 32).toFixed(1)}`);
+  const x0 = (desde / 119 * 100).toFixed(1);
+  s.innerHTML = `<path d="M${x0},34 L${pts.join(" L")} L100,34 Z" fill="${color}" fill-opacity=".12"/>
+                 <polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
+
+function pintarVivo() {
+  const d = ultimo;
+  if (!d) return;
+  const normal = d.e === 3;
+  const col = normal ? COLORES[d.n] : "#9d7bff";
+  // anillo
+  const valor = normal ? d.a : 100 * d.pr;
+  const f = Math.max(0, Math.min(1, valor / 100));
+  $("#arco").setAttribute("stroke-dasharray", `${(LARGO * f).toFixed(1)} 400`);
+  $("#arco").setAttribute("stroke", col);
+  const ang = (135 + 270 * f) * Math.PI / 180;
+  $("#perilla").setAttribute("cx", (64 + 54 * Math.cos(ang)).toFixed(1));
+  $("#perilla").setAttribute("cy", (64 + 54 * Math.sin(ang)).toFixed(1));
+  $("#perilla").setAttribute("stroke", col);
+  $("#hero").style.setProperty("--glow", col + (normal && d.n === 2 ? "55" : "2e"));
+  const nivel = $("#h-nivel"), sub = $("#h-sub");
+  if (modo === "off") {
+    $("#h-arriba").textContent = "Desconectado"; nivel.textContent = "—"; sub.textContent = "acércate al M.A.D.A.V. y toca Conectar";
+  } else if (d.e === 0 || d.e === 1) {
+    $("#h-arriba").textContent = "Calibrando"; nivel.textContent = d.e === 1 ? d.falta + " s" : "…";
+    sub.textContent = "midiendo aire limpio, no le eches nada";
+  } else if (d.e === 2) {
+    $("#h-arriba").textContent = "Calentando sensor de gases";
+    nivel.textContent = `${Math.floor(d.falta / 60)}:${String(d.falta % 60).padStart(2, "0")}`;
+    sub.textContent = "mientras, mide solo polvo";
+  } else {
+    $("#h-arriba").textContent = "Nivel de riesgo";
+    nivel.textContent = d.n === 2 ? "¡Vapeo!" : NOMBRES[d.n];
+    sub.textContent = d.n === 2 ? "polvo y químicos arriba" : d.n === 1 ? "algo está subiendo" : "aire limpio";
+  }
+  nivel.style.color = normal && d.n > 0 && modo !== "off" ? col : "";
+  sub.style.color = normal && modo !== "off" ? col : "";
+  $("#h-num").textContent = normal ? Math.round(d.a) : Math.round(100 * d.pr) + "%";
+  $("#h-num2").textContent = normal ? "DE 100" : "AVANCE";
+
+  // los 4 datos reales
+  const calibrando = d.e < 2;
+  poner("#v-p", calibrando ? "—" : d.p, "µg/m³");
+  $("#c-p").style.background = calibrando ? "" : COLORES[puntos(d.p, POLVO_MEDIO, POLVO_ALTO)];
+  if (d.listo && !calibrando) {
+    poner("#v-q", d.q, "ppb"); $("#d-q").textContent = "químicos en el aire";
+    $("#c-q").style.background = COLORES[puntos(d.q, QUIM_MEDIO, QUIM_ALTO)];
+  } else {
+    poner("#v-q", d.chido ? "…" : "--", "ppb"); $("#c-q").style.background = "";
+    $("#d-q").textContent = !d.chido ? "no encuentro el sensor" : d.ens === 2 ? `primera hora: faltan ${d.min1} min` : "calentando el sensor";
+  }
+  const hayClima = d.aht && d.t != null;
+  poner("#v-t", hayClima ? d.t.toFixed(1) : "--", "°C");
+  poner("#v-h", hayClima ? Math.round(d.h) : "--", "%");
+  grafica("#s-p", hist.p, COLORES[puntos(d.p, POLVO_MEDIO, POLVO_ALTO)]);
+  grafica("#s-q", hist.q, d.listo ? COLORES[puntos(d.q, QUIM_MEDIO, QUIM_ALTO)] : "#5a5070");
+  grafica("#s-t", hist.t, "#cdbeff");
+  grafica("#s-h", hist.h, "#cdbeff");
+
+  // extras del ENS160
+  const gasesOk = d.listo && !calibrando;
+  poner("#v-co2", gasesOk ? d.co2 : "—", "ppm");
+  poner("#v-aqi", gasesOk ? d.aqi : "—", "/ 5");
+  $("#d-aqi").textContent = gasesOk ? AQI_TXT[d.aqi] || "índice AQI" : "índice AQI";
+  $("#b-guardar-vivo").disabled = !lecturaActual();
+}
+
+/* ================= guardar lecturas ================= */
+function lecturaActual() {
+  const d = ultimo;
+  if (!d || d.e !== 3 || (modo !== "vivo" && modo !== "demo")) return null;
+  return { p: d.p, q: d.listo ? d.q : null, n: d.n, t: d.aht ? d.t : null, h: d.aht ? d.h : null,
+           co2: d.listo ? d.co2 : null, aqi: d.listo ? d.aqi : null, origen: modo === "vivo" ? "sensor" : "demo" };
+}
+function guardarLectura(areaId, l) {
+  datos.lecturas.push({ id: nuevoId(), area: areaId, ts: Date.now(), ...l });
+  guardarDatos();
+  const a = datos.areas.find(x => x.id === areaId);
+  aviso(`Guardado en ${a ? a.corto || a.nombre : "el área"} ✓`);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+const lecturasDe = id => datos.lecturas.filter(l => l.area === id).sort((a, b) => b.ts - a.ts);
+
+$("#b-guardar-vivo").onclick = () => {
+  if (!lecturaActual()) { aviso("Espera a que termine de calibrar"); return; }
+  abrirHoja(`<h3>¿En qué área estás?</h3><p class="nota">Se guarda lo que marca ahorita: polvo ${ultimo.p} µg/m³${ultimo.listo ? ", TVOC " + ultimo.q + " ppb" : ""}.</p>
+    <div class="lista-areas">${datos.areas.map(a => `<button data-a="${esc(a.id)}">${esc(a.nombre)}</button>`).join("")}</div>`);
+  document.querySelectorAll(".lista-areas button").forEach(b => b.onclick = () => {
+    const l = lecturaActual(); if (l) guardarLectura(b.dataset.a, l); cerrarHoja();
+  });
+};
+
+/* ================= hoja de abajo ================= */
+function abrirHoja(html) {
+  $("#hoja-cont").innerHTML = html;
+  $("#hoja").classList.add("abierta"); $("#velo").classList.add("abierto");
+}
+function cerrarHoja() { $("#hoja").classList.remove("abierta"); $("#velo").classList.remove("abierto"); pintarMapa(); }
+$("#velo").onclick = cerrarHoja;
+
+/* ================= el croquis (dibujado a partir del mapa del plantel) ================= */
+const BASE = `
+  <rect width="860" height="1024" fill="#110d1c"/>
+  <g fill="none" stroke="#221b33" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 18 L330 32 L600 62 L860 94" stroke-width="30"/>
+    <path d="M720 88 L730 410 L748 640" stroke-width="26"/>
+    <path d="M730 408 L860 412" stroke-width="22"/>
+    <path d="M46 20 L122 300 L236 566 Q300 604 430 614 L560 638 L860 646" stroke-width="26"/>
+    <path d="M0 530 L236 566" stroke-width="22"/>
+    <path d="M40 545 L50 1024" stroke-width="20"/>
+    <path d="M470 626 L474 720" stroke-width="16"/>
+    <path d="M300 300 L540 312 L720 330" stroke-width="10" stroke="#1b1529"/>
+    <path d="M190 446 L700 452" stroke-width="10" stroke="#1b1529"/>
+  </g>
+  <g fill="#17271f" stroke="#1f3a2d" stroke-width="2">
+    <path d="M268 64 L328 64 L328 196 L278 196 Z"/>
+    <path d="M552 66 L640 76 L702 98 L704 338 L586 338 L566 240 Z"/>
+    <path d="M206 614 L300 622 L300 690 L318 646 L432 656 L432 802 L206 802 Z"/>
+    <rect x="58" y="676" width="144" height="144" rx="18"/>
+  </g>
+  <g fill="#1f1930" stroke="#2a2340" stroke-width="2">
+    <rect x="318" y="308" width="82" height="42" rx="8"/><rect x="408" y="324" width="114" height="40" rx="8"/>
+    <rect x="308" y="364" width="44" height="46" rx="8"/><rect x="362" y="572" width="70" height="30" rx="8"/>
+    <rect x="698" y="560" width="70" height="62" rx="8"/><rect x="456" y="604" width="40" height="28" rx="6"/>
+  </g>
+  <g stroke="#2a2340" stroke-width="2" stroke-dasharray="6 6">
+    <path d="M360 84 V284 M410 84 V284 M460 84 V284 M508 84 V284"/>
+  </g>
+  <rect x="548" y="644" width="286" height="372" rx="143" fill="#1f1830" stroke="#2c2442" stroke-width="2"/>
+  <rect x="598" y="704" width="186" height="252" rx="24" fill="#17271f" stroke="#1f3a2d" stroke-width="2"/>
+  <g stroke="#24402f" stroke-width="2"><path d="M606 744 H776 M606 784 H776 M606 830 H776 M606 876 H776 M606 916 H776"/></g>
+  <g font-family="system-ui,sans-serif" fill="#4a4163" font-size="17" font-weight="600">
+    <text x="420" y="36" transform="rotate(5 420 36)" text-anchor="middle">C. 20A Salvador Almanza B.</text>
+    <text x="744" y="250" transform="rotate(88 744 250)" text-anchor="middle">A. Siqueiros</text>
+    <text x="800" y="400" text-anchor="middle">C. 18a.</text>
+  </g>
+  <g transform="translate(70 40)" font-family="system-ui,sans-serif">
+    <circle r="20" fill="#1b1629" stroke="#2a2340" stroke-width="2"/>
+    <path d="M0 -13 L7 6 L0 2 L-7 6 Z" fill="#9d7bff"/>
+    <text y="42" text-anchor="middle" font-size="15" font-weight="700" fill="#5a5070">N</text>
+  </g>`;
+
+const SVG = "http://www.w3.org/2000/svg";
+let editando = false;
+function nodo(tag, attrs, padre) {
+  const e = document.createElementNS(SVG, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (padre) padre.appendChild(e);
+  return e;
+}
+function recortar(s, w, tam) {
+  const max = Math.max(1, Math.floor(w / (tam * 0.58)));
+  return s.length > max ? s.slice(0, Math.max(1, max - 1)) + "…" : s;
+}
+
+function pintarMapa() {
+  const m = $("#mapa");
+  m.innerHTML = BASE;
+  for (const a of datos.areas) {
+    const ult = lecturasDe(a.id)[0];
+    const c = ult ? COLORES[ult.n] : null;
+    const g = nodo("g", { "data-a": a.id, style: "cursor:pointer" }, m);
+    nodo("rect", { x: a.x, y: a.y, width: a.w, height: a.h, rx: Math.min(a.rx || 14, a.w / 2, a.h / 2),
+                   fill: c || "#2a2240", "fill-opacity": c ? 0.32 : 0.9,
+                   stroke: c || (editando ? "#9d7bff" : "#3a3158"), "stroke-width": c ? 4 : 2,
+                   "stroke-dasharray": editando ? "10 8" : "" }, g);
+    const chico = a.w < 90 || a.h < 60;
+    const tam = chico ? 20 : 26;
+    const nombre = a.corto || a.nombre;
+    const conNumero = ult && !chico;
+    const cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+    const parado = a.w < 60 && a.h > a.w * 1.3 && nombre.length > 2;   // área angosta: nombre de lado
+    const t = nodo("text", { x: cx, y: cy + (conNumero ? -8 : tam * 0.36), "text-anchor": "middle",
+                             "font-size": tam, "font-weight": 700, fill: "#ece8ff",
+                             transform: parado ? `rotate(-90 ${cx} ${cy})` : "" }, g);
+    if (parado) t.setAttribute("y", cy + tam * 0.36);
+    // achica la letra pa que quepa el nombre completo (y solo si de plano no cabe, lo corta)
+    const espacio = (parado ? a.h : a.w) - 12;
+    const ajustada = Math.max(14, Math.min(tam, espacio / (nombre.length * 0.6)));
+    t.setAttribute("font-size", ajustada.toFixed(1));
+    t.textContent = recortar(nombre, espacio + 4, ajustada);
+    if (conNumero) {
+      const txt = ult.p + " µg/m³";
+      const v = nodo("text", { x: cx, y: cy + 24, "text-anchor": "middle", "font-size": Math.min(24, (a.w - 14) / (txt.length * 0.58)).toFixed(1), "font-weight": 800, fill: c }, g);
+      v.textContent = txt;
+    } else if (ult) {                       // área chica: globito con el número
+      nodo("circle", { cx: a.x + a.w - 4, cy: a.y + 4, r: 19, fill: c, stroke: "#110d1c", "stroke-width": 3 }, g);
+      const v = nodo("text", { x: a.x + a.w - 4, y: a.y + 10, "text-anchor": "middle", "font-size": ult.p > 99 ? 13 : 16, "font-weight": 800, fill: "#120c22" }, g);
+      v.textContent = ult.p;
+    }
+    if (editando) nodo("circle", { cx: a.x + a.w, cy: a.y + a.h, r: 16, fill: "#9d7bff", stroke: "#110d1c", "stroke-width": 3, "data-r": a.id }, g);
+  }
+}
+
+// arrastrar y cambiar tamaño (solo en modo edición) / tocar para abrir el área
+let toque = null;
+function puntoSVG(ev) {
+  const m = $("#mapa"), p = m.createSVGPoint();
+  p.x = ev.clientX; p.y = ev.clientY;
+  return p.matrixTransform(m.getScreenCTM().inverse());
+}
+$("#mapa").addEventListener("pointerdown", ev => {
+  const g = ev.target.closest("g[data-a]");
+  if (!g) return;
+  const a = datos.areas.find(x => x.id === g.dataset.a);
+  if (!a) return;
+  toque = { a, p0: puntoSVG(ev), x: a.x, y: a.y, w: a.w, h: a.h, cambiaTam: !!ev.target.dataset.r, movio: false };
+  if (editando) $("#mapa").setPointerCapture(ev.pointerId);
+});
+$("#mapa").addEventListener("pointermove", ev => {
+  if (!toque || !editando) return;
+  const p = puntoSVG(ev), dx = p.x - toque.p0.x, dy = p.y - toque.p0.y;
+  if (Math.abs(dx) + Math.abs(dy) > 6) toque.movio = true;
+  if (!toque.movio) return;
+  const a = toque.a, red = v => Math.round(v / 2) * 2;
+  if (toque.cambiaTam) {
+    a.w = red(Math.max(40, Math.min(MW - a.x, toque.w + dx)));
+    a.h = red(Math.max(36, Math.min(MH - a.y, toque.h + dy)));
+  } else {
+    a.x = red(Math.max(0, Math.min(MW - a.w, toque.x + dx)));
+    a.y = red(Math.max(0, Math.min(MH - a.h, toque.y + dy)));
+  }
+  pintarMapa();
+});
+$("#mapa").addEventListener("pointercancel", () => { toque = null; });
+$("#mapa").addEventListener("pointerup", () => {
+  if (!toque) return;
+  const t = toque; toque = null;
+  if (t.movio) { guardarDatos(); return; }
+  editando ? hojaEditarArea(t.a) : hojaArea(t.a);
+});
+
+function hojaArea(a) {
+  const ls = lecturasDe(a.id), ult = ls[0];
+  const puede = !!lecturaActual();
+  const extra = l => [l.q != null ? "TVOC " + l.q + " ppb" : "", l.t != null ? l.t.toFixed(1) + " °C" : "", l.h != null ? Math.round(l.h) + " %" : ""].filter(Boolean).join(" · ");
+  abrirHoja(`
+    <h3>${esc(a.nombre)}</h3>
+    <div class="nota">${ls.length ? ls.length + " lectura" + (ls.length > 1 ? "s" : "") : "Todavía sin medir"}</div>
+    ${ult ? `<div class="lectura-grande"><span class="punto" style="background:${COLORES[ult.n]}"></span>
+      <div style="flex:1"><div style="font-size:26px;font-weight:800">${ult.p} <small style="font-size:13px;color:var(--gris);font-weight:500">µg/m³ de polvo</small></div>
+      <div class="nota">${extra(ult)}${extra(ult) ? "<br>" : ""}${fecha(ult.ts)}</div></div>
+      <span class="etq" style="color:${COLORES[ult.n]}">${NOMBRES[ult.n]}</span></div>` : ""}
+    <button class="btn pri ancho" id="h-vivo" ${puede ? "" : "disabled"}>📍 Guardar lectura aquí ${puede ? "(" + ultimo.p + " µg/m³)" : ""}</button>
+    ${puede ? "" : `<p class="nota">${modo === "vivo" || modo === "demo" ? "Espera a que el M.A.D.A.V. termine de calibrar." : "Primero toca Conectar en la pestaña En vivo."}</p>`}
+    <details style="margin-top:12px"><summary class="nota" style="cursor:pointer">✍️ Escribir una lectura a mano</summary>
+      <div class="rejilla"><div class="campo"><label>Polvo (µg/m³)</label><input id="h-p" type="number" inputmode="numeric" min="0"></div>
+      <div class="campo"><label>TVOC (ppb, opcional)</label><input id="h-q" type="number" inputmode="numeric" min="0"></div></div>
+      <button class="btn ancho" id="h-manual">Guardar lectura manual</button></details>
+    ${ls.length ? `<div class="titulo" style="margin-top:18px">Historial</div><ul class="historial">${ls.map(l => `
+      <li><span><span class="etq" style="color:${COLORES[l.n]}">● ${l.p} µg/m³</span> <small>${extra(l)}</small><br><small>${fecha(l.ts)} · ${l.origen}</small></span>
+      <button class="x" data-l="${esc(l.id)}" aria-label="Borrar">✕</button></li>`).join("")}</ul>` : ""}
+  `);
+  $("#h-vivo").onclick = () => { const l = lecturaActual(); if (l) { guardarLectura(a.id, l); hojaArea(a); } };
+  $("#h-manual").onclick = () => {
+    const p = parseInt($("#h-p").value, 10), qv = $("#h-q").value.trim(), q = qv === "" ? null : parseInt(qv, 10);
+    if (isNaN(p) || p < 0 || (q != null && (isNaN(q) || q < 0))) { aviso("Escribe un número válido"); return; }
+    guardarLectura(a.id, { p, q, n: nivelDe(p, q), t: null, h: null, co2: null, aqi: null, origen: "manual" }); hojaArea(a);
+  };
+  document.querySelectorAll(".historial .x").forEach(b => b.onclick = () => {
+    datos.lecturas = datos.lecturas.filter(l => l.id !== b.dataset.l); guardarDatos(); hojaArea(a);
+  });
+}
+
+function hojaEditarArea(a) {
+  abrirHoja(`<h3>Editar área</h3>
+    <div class="campo"><label>Nombre completo</label><input id="e-nombre" maxlength="40" value="${esc(a.nombre)}"></div>
+    <div class="campo"><label>Nombre corto (el que sale en el mapa)</label><input id="e-corto" maxlength="18" value="${esc(a.corto || "")}"></div>
+    <div class="fila"><button class="btn pri" id="e-ok">Guardar</button><button class="btn peligro" id="e-borrar">Borrar área</button></div>`);
+  $("#e-ok").onclick = () => {
+    const n = $("#e-nombre").value.trim(), c = $("#e-corto").value.trim();
+    if (n) a.nombre = n;
+    a.corto = c || a.nombre;
+    guardarDatos(); cerrarHoja();
+  };
+  $("#e-borrar").onclick = ev => dobleToque(ev.currentTarget, lecturasDe(a.id).length ? "¿Seguro? Tiene lecturas" : "¿Seguro?", () => {
+    datos.areas = datos.areas.filter(x => x.id !== a.id);
+    datos.lecturas = datos.lecturas.filter(l => l.area !== a.id);
+    guardarDatos(); cerrarHoja();
+  });
+}
+
+$("#b-zoom").onclick = () => {
+  const z = $("#mapa-caja").classList.toggle("zoom");
+  $("#b-zoom").textContent = z ? "🔍 Alejar" : "🔍 Acercar";
+};
+$("#b-editar").onclick = () => {
+  editando = !editando;
+  $("#b-editar").textContent = editando ? "✓ Listo" : "✏️ Editar áreas";
+  $("#b-editar").classList.toggle("pri", editando);
+  $("#b-nueva").style.display = $("#b-reset").style.display = editando ? "" : "none";
+  $("#v-mapa").classList.toggle("editando-on", editando);
+  $("#mapa").classList.toggle("editando", editando);
+  pintarMapa();
+};
+$("#b-nueva").onclick = () => {
+  const a = { id: nuevoId(), nombre: "Área nueva", corto: "Área nueva", x: 360, y: 760, w: 120, h: 70, rx: 14 };
+  datos.areas.push(a); guardarDatos(); pintarMapa(); hojaEditarArea(a);
+};
+$("#b-reset").onclick = ev => dobleToque(ev.currentTarget, "¿Seguro? Toca otra vez", () => {
+  // regresa las áreas a como vienen en el croquis; las lecturas de áreas que siguen existiendo se quedan
+  datos.areas = areasIniciales();
+  const ids = new Set(datos.areas.map(a => a.id));
+  datos.lecturas = datos.lecturas.filter(l => ids.has(l.area));
+  guardarDatos(); pintarMapa(); aviso("Croquis original ✓");
+});
+
+/* ================= reporte ================= */
+function resumenAreas() {
+  return datos.areas.map(a => {
+    const ls = lecturasDe(a.id);
+    if (!ls.length) return { a, ls, n: -1 };
+    const qs = ls.filter(l => l.q != null).map(l => l.q);
+    return { a, ls, n: Math.max(...ls.map(l => l.n)), pmax: Math.max(...ls.map(l => l.p)),
+             qmax: qs.length ? Math.max(...qs) : null, pprom: Math.round(ls.reduce((s, l) => s + l.p, 0) / ls.length) };
+  }).sort((x, y) => y.n - x.n || (y.pmax || 0) - (x.pmax || 0));
+}
+function pintarReporte() {
+  const r = resumenAreas(), medidas = r.filter(x => x.ls.length);
+  $("#r-areas").textContent = `${medidas.length}/${datos.areas.length}`;
+  $("#r-lect").textContent = datos.lecturas.length;
+  $("#r-alerta").textContent = medidas.filter(x => x.n === 2).length;
+  $("#r-tabla").innerHTML = r.map(x => x.ls.length ? `<tr><td>${esc(x.a.nombre)}<br><small class="nota">${x.ls.length} lect. · ${fecha(x.ls[0].ts)}</small></td>
+      <td><span class="etq" style="color:${COLORES[x.n]}">● ${NOMBRES[x.n]}</span></td>
+      <td class="num">${x.pmax}</td><td class="num">${x.qmax ?? "—"}</td></tr>`
+    : `<tr><td style="color:var(--gris2)">${esc(x.a.nombre)}</td><td colspan="3" style="color:var(--gris2)">sin medir</td></tr>`).join("");
+}
+$("#b-csv").onclick = () => {
+  const filas = [["Area", "Fecha", "Hora", "Polvo (ug/m3)", "TVOC (ppb)", "eCO2 (ppm)", "AQI (1-5)", "Nivel", "Temperatura (C)", "Humedad (%)", "Origen"]];
+  for (const l of [...datos.lecturas].sort((a, b) => a.ts - b.ts)) {
+    const a = datos.areas.find(x => x.id === l.area), d = new Date(l.ts);
+    filas.push([a ? a.nombre : "?", d.toLocaleDateString("es-MX"), d.toLocaleTimeString("es-MX"), l.p, l.q ?? "", l.co2 ?? "", l.aqi ?? "",
+                NOMBRES[l.n], l.t != null ? l.t.toFixed(1) : "", l.h != null ? Math.round(l.h) : "", l.origen]);
+  }
+  const csv = "﻿" + filas.map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  descargar("madav-lecturas.csv", csv, "text/csv");
+};
+$("#b-copiar").onclick = () => {
+  const r = resumenAreas().filter(x => x.ls.length);
+  const txt = "M.A.D.A.V. – Lecturas por área (CBTis 122)\n" + new Date().toLocaleString("es-MX") + "\n\n" +
+    (r.length ? r.map(x => `• ${x.a.nombre}: ${NOMBRES[x.n]} | polvo máx ${x.pmax} µg/m³ (prom ${x.pprom})` +
+      (x.qmax != null ? ` | TVOC máx ${x.qmax} ppb` : "") + ` | ${x.ls.length} lecturas`).join("\n") : "Sin lecturas todavía.");
+  const ok = () => aviso("Reporte copiado ✓");
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, () => copiarViejo(txt, ok));
+  else copiarViejo(txt, ok);
+};
+function copiarViejo(txt, ok) {
+  const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select();
+  try { document.execCommand("copy"); ok(); } catch (e) { aviso("No se pudo copiar"); }
+  t.remove();
+}
+$("#b-exportar").onclick = () => descargar("madav-respaldo.json", JSON.stringify(datos), "application/json");
+$("#b-importar").onclick = () => $("#f-respaldo").click();
+$("#f-respaldo").onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const j = JSON.parse(t);
+    if (!Array.isArray(j.areas) || !Array.isArray(j.lecturas)) throw new Error();
+    datos = j; guardarDatos(); pintarReporte(); pintarMapa(); aviso("Respaldo cargado ✓");
+  }).catch(() => aviso("Ese archivo no es un respaldo del MADAV"));
+  ev.target.value = "";
+};
+$("#b-borrar").onclick = ev => {
+  if (!datos.lecturas.length) return;
+  dobleToque(ev.currentTarget, `¿Borrar ${datos.lecturas.length} lecturas? Toca otra vez`, () => {
+    datos.lecturas = []; guardarDatos(); pintarReporte(); aviso("Lecturas borradas");
+  });
+};
+
+/* ================= arranque ================= */
+ponerChip();
+pintarMapa();
+ciclo();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

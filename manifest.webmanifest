@@ -1,0 +1,18 @@
+{
+  "name": "M.A.D.A.V. – Detector anti-vapeo",
+  "short_name": "MADAV",
+  "description": "Lecturas en vivo del M.A.D.A.V. (polvo, TVOC, temperatura y humedad) y mapa del CBTis 122.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0814",
+  "theme_color": "#0a0814",
+  "lang": "es-MX",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
